@@ -262,7 +262,7 @@ export const dict: Record<string, { en: string; ka: string }> = {
   "Выберите этаж": { en: "Choose a floor", ka: "აირჩიეთ სართული" },
   "Фасад левой башни": { en: "Left tower facade", ka: "მარცხენა კოშკის ფასადი" },
   "{n} этаж, свободно {free}": { en: "Floor {n}, {free} available", ka: "{n} სართული, თავისუფალია {free}" },
-  "{n} этаж · своб. {free}": { en: "Floor {n} · {free} avail.", ka: "{n} სართული · თავ. {free}" },
+  "своб. {free}": { en: "{free} avail.", ka: "თავ. {free}" },
   "Нажмите на этаж, чтобы открыть план": { en: "Tap a floor to open its plan", ka: "დააჭირეთ სართულს გეგმის სანახავად" },
   "{n} этаж, свободно {free} из {total}": {
     en: "Floor {n}, {free} of {total} available",

@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   facadeBands,
   facadeImage,
+  floorLabel,
   floorPlans,
   unitPlan,
   unitPlan3d,
@@ -138,7 +139,7 @@ function Breadcrumb({
         <>
           <span className="text-white/20">—</span>
           <button onClick={onFloor} className={`${crumb} cursor-pointer ${unitId ? "text-white/40 hover:text-white" : "text-gold"}`}>
-            {tr("2D-план · {n} этаж", { n: floor })}
+            {tr("2D-план · {n} этаж", { n: floorLabel(floor) })}
           </button>
         </>
       )}
@@ -246,7 +247,7 @@ function FacadeStep({
                   setHover(b.floor);
                 }}
                 onMouseLeave={() => setHover(null)}
-                aria-label={tr("{n} этаж, свободно {free}", { n: b.floor, free })}
+                aria-label={tr("{n} этаж, свободно {free}", { n: floorLabel(b.floor), free })}
                 className="group absolute cursor-pointer"
                 style={{
                   left: `${b.x * 100}%`,
@@ -265,7 +266,7 @@ function FacadeStep({
                   }}
                 />
                 <span
-                  className={`pointer-events-none absolute left-full top-1/2 z-10 ml-1.5 -translate-y-1/2 whitespace-nowrap rounded-full font-semibold tabular-nums leading-none transition-all duration-200 sm:ml-2.5 ${
+                  className={`pointer-events-none absolute right-full top-1/2 z-10 mr-1.5 -translate-y-1/2 whitespace-nowrap rounded-full font-semibold tabular-nums leading-none transition-all duration-200 sm:mr-2.5 ${
                     on ? "px-2.5 py-[5px] text-[12px] lg:text-[13px]" : "px-1.5 py-[2px] text-[10px] lg:px-2 lg:py-[3px] lg:text-[12px]"
                   }`}
                   style={{
@@ -274,8 +275,14 @@ function FacadeStep({
                     boxShadow: on ? "0 4px 18px rgba(200,169,106,0.4)" : "none",
                   }}
                 >
-                  {on ? tr("{n} этаж · своб. {free}", { n: b.floor, free }) : b.floor}
+                  {floorLabel(b.floor)}
                 </span>
+                {/* Слева от здания места мало — число свободных пишем внутри полосы. */}
+                {on && (
+                  <span className="pointer-events-none absolute inset-0 flex items-center justify-center whitespace-nowrap text-[11px] font-semibold leading-none text-ink lg:text-[12px]">
+                    {tr("своб. {free}", { free })}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -303,14 +310,14 @@ function FacadeStep({
                       onClick={() => onPick(b.floor)}
                       onMouseEnter={() => setHover(b.floor)}
                       onMouseLeave={() => setHover(null)}
-                      aria-label={tr("{n} этаж, свободно {free} из {total}", { n: b.floor, free, total: plan?.units.length ?? 0 })}
+                      aria-label={tr("{n} этаж, свободно {free} из {total}", { n: floorLabel(b.floor), free, total: plan?.units.length ?? 0 })}
                       className={`w-full cursor-pointer rounded-xl border px-3 py-2.5 text-left transition-all duration-200 ${
                         hover === b.floor
                           ? "border-gold/60 bg-gold/[0.12]"
                           : "border-white/10 bg-white/[0.04] hover:border-gold/40"
                       }`}
                     >
-                      <span className="block text-[16px] font-semibold leading-none">{b.floor}</span>
+                      <span className="block text-[16px] font-semibold leading-none">{floorLabel(b.floor)}</span>
                       <span className="mt-1.5 block text-[11px] leading-none text-white/45">
                         {tr("своб. {free}/{total}", { free, total: plan?.units.length ?? 0 })}
                       </span>
@@ -359,7 +366,7 @@ function FloorStep({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease }}
       className="mt-4"
-      aria-label={tr("План {n} этажа", { n: plan.floor })}
+      aria-label={tr("План {n} этажа", { n: floorLabel(plan.floor) })}
     >
       <button
         onClick={onBack}
@@ -370,7 +377,7 @@ function FloorStep({
       </button>
 
       <h1 className="mt-5 text-[clamp(30px,3.6vw,52px)] font-semibold leading-[1.02] tracking-tightest">
-        {tr("{n} этаж", { n: plan.floor })}
+        {tr("{n} этаж", { n: floorLabel(plan.floor) })}
       </h1>
 
       <div className="mt-8 grid gap-7 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
@@ -399,7 +406,7 @@ function FloorStep({
                       : "border-white/10 bg-white/[0.04] text-white/80 hover:border-gold/40"
                   }`}
                 >
-                  {p.floor}
+                  {floorLabel(p.floor)}
                 </button>
               ))}
             </div>
@@ -502,7 +509,7 @@ function PlanSvg({
     <div className="mx-auto w-full" style={{ maxWidth: 560 }}>
       <div ref={boxRef} className="relative">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={plan.image} alt={tr("Планировка {n} этажа", { n: plan.floor })} className="block w-full" />
+        <img src={plan.image} alt={tr("Планировка {n} этажа", { n: floorLabel(plan.floor) })} className="block w-full" />
 
         <svg
           viewBox={`0 0 ${W} ${H}`}
@@ -598,7 +605,7 @@ function PlanSvg({
             <path d="m3 12 9 4.5 9-4.5" />
             <path d="m3 16.5 9 4.5 9-4.5" />
           </svg>
-          {tr("{n} этаж", { n: plan.floor })}
+          {tr("{n} этаж", { n: floorLabel(plan.floor) })}
         </span>
       </div>
 
@@ -744,7 +751,7 @@ function UnitSheet({
               {tr("Квартира {id}", { id: unit.id })}
             </h2>
             <p className="mt-2 text-[14px] text-white/50">
-              {tr("{n} этаж · сдача {handover}", { n: unit.floor, handover: tr(handover) })}
+              {tr("{n} этаж · сдача {handover}", { n: floorLabel(unit.floor), handover: tr(handover) })}
             </p>
 
             <dl className="mt-7 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-white/10 pt-6 text-[14px]">

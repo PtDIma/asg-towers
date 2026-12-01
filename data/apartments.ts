@@ -39,7 +39,7 @@ export interface ApartmentGeo {
 export interface FloorPlan { floor: number; image: string; width: number; height: number; units: ApartmentGeo[]; }
 
 /** Поднимать при замене любой подложки — иначе браузеры отдают старую из кэша. */
-export const PLAN_ASSET_VERSION = "19";
+export const PLAN_ASSET_VERSION = "20";
 export const withVersion = (src: string) => `${src}?v=${PLAN_ASSET_VERSION}`;
 
 /** Чертежи, к которым уже есть 3D. Новый рендер — дописать ключ сюда и положить файл в /images/plan3d. */
@@ -198,17 +198,25 @@ export const unitPlan3d = (u: ApartmentGeo) =>
   u.has3d ? withVersion(`/images/plan3d/${u.plan}.webp`) : null;
 
 /**
- * Полосы жилых этажей на фасаде. Сняты с рендера по схеме сегментов от
- * архитекторов: шаг этажа 51.8 px (3.2 м), низ 1-го этажа на 1066 px,
- * ступени фасада совпадают с верхом 3-го, 7-го и 11-го. Ширина по сегментам:
- * 1–3 уже, 4–11 шире, 12–15 выходят над перемычкой к блоку B.
+ * Полосы жилых этажей на фасаде (ночной рендер 941×1672). Шаг этажа 42.5 px,
+ * низ 1-го жилого этажа на 1103 px — сразу над двухэтажным подиумом.
+ * Сверено по перемычке между башнями: её низ совпадает с верхом 11-го этажа,
+ * как и в схеме архитекторов. Ширина по сегментам: 1–3 уже, 4–11 шире,
+ * 12–15 выходят над перемычкой к блоку B.
  */
 export interface FacadeBand { floor: number; level: string; x: number; y: number; w: number; h: number; }
 
 export const facadeImage = withVersion("/images/plans/facade.webp");
 
-const FACADE = { W: 1086, H: 1449, step: 51.8, bottom: 1066, left: 157 };
-const facadeRight = (floor: number) => (floor <= 3 ? 445 : floor <= 11 ? 482 : 612);
+const FACADE = { W: 941, H: 1672, step: 42.5, bottom: 1103, left: 180 };
+const facadeRight = (floor: number) => (floor <= 3 ? 397 : floor <= 11 ? 424 : 522);
+
+/**
+ * Номер этажа для покупателя. Подиум — 2 этажа, поэтому 1-й жилой этаж
+ * в данных (и первая цифра номера квартиры) показывается как 3-й.
+ */
+export const FLOOR_OFFSET = 2;
+export const floorLabel = (floor: number) => floor + FLOOR_OFFSET;
 
 /** Сверху вниз — в том же порядке, что этажи на фасаде. */
 export const facadeBands: FacadeBand[] = Array.from({ length: 15 }, (_, i) => {
